@@ -298,7 +298,6 @@
 }
 
 .rv-main {
-  background-color: #1a1f3a;
   padding-bottom: 80px;
 }
 
@@ -5631,13 +5630,14 @@
 }
 
 .rv-g-onda {
+  background-color: #d8f2f3;
   width: 100%;
   height: auto;
   display: block;
 }
 
 .rv-g-ciano {
-  background-color: #00bebe33;
+  background-color: #d8f2f3;
   padding-top: 8px;
   padding-bottom: 48px;
   position: relative;
@@ -7912,6 +7912,7 @@
 }
 
 .rv-n2-sec {
+  background-color: #fff;
   padding: 48px 22px;
 }
 
@@ -7934,8 +7935,9 @@
 
 .rv-n2-corpo {
   color: #000;
+  -webkit-text-stroke-color: #fff;
   margin: 0;
-  font-family: FS Lola, Arial, sans-serif;
+  font-family: FS Lola, sans-serif;
   font-size: 20px;
   line-height: 32px;
 }
@@ -8021,6 +8023,7 @@
 .rv-n2-op {
   grid-column-gap: 24px;
   grid-row-gap: 0px;
+  background-color: #fff;
   flex-direction: column;
   padding: 48px 0;
   display: flex;
@@ -8040,6 +8043,7 @@
 .rv-n2-op-fig {
   grid-column-gap: 8px;
   grid-row-gap: 8px;
+  background-color: #fff;
   flex-direction: column;
   margin: 0;
   display: flex;
@@ -8062,6 +8066,10 @@
 
 .rv-n2-faixa {
   padding: 48px 0;
+}
+
+.rv-n2-faixa.rv-n2-faixa-laranja {
+  background-color: #ffb566;
 }
 
 .rv-n2-faixa-creme {
@@ -8167,6 +8175,7 @@
 .rv-n2-vale {
   grid-column-gap: 24px;
   grid-row-gap: 0px;
+  background-color: #fff;
   flex-direction: column;
   padding: 48px 22px;
   display: flex;

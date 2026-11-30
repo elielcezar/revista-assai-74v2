@@ -21,7 +21,7 @@ from html import escape
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DEST = RAIZ / "76"
 RAW = DEST / "_webflow"
-V = "76-15"
+V = "76-16"
 COL = 402
 
 spec = importlib.util.spec_from_file_location("shell_sync", RAIZ / "scripts/shell_sync.py")
@@ -191,15 +191,34 @@ ANUNCIOS = {
         ("antes-de-texto", "Quanto custa uma maquininha de cartão?",
          anuncio_img("BANNER 3CORAÇÕES", [("noticias-3coracoes.png", "Publicidade 3corações: escolhas especiais "
                      "para a sua primavera. Cafés 3corações sobre pedestais com flores.", 391, 375)])),
+        ("antes", 'aria-label="Taxa média e simulador de uma venda de R$ 100"',
+         anuncio_video("STORY PASSAÍ", "passai2.mp4", "Publicidade cartão Passaí: sua compra mais barata, pague preço "
+                       "de atacado a partir da 1ª unidade. Casal sorridente mostra o cartão Passaí Visa Gold, do Itaú.")),
     ],
 }
 
 # frases tiradas do texto a pedido do cliente (pedido -> trecho exato, com o espaço que a antecede);
 # cada trecho tem de aparecer uma vez na página, senão a conversão para
-REMOVER_TRECHOS = {
+# (o export v2, de 27/11, já veio com o texto de corridas reescrito pelo cliente, sem a frase dos "3 mil
+# corredores" que saía daqui)
+REMOVER_TRECHOS = {}
+
+# seções que o Webflow exporta com o aria-label de outra seção: o nome passa a ser o intertítulo da
+# própria seção (página -> intertítulos). Cada um tem de aparecer uma vez, senão a conversão para.
+ROTULOS_SECOES = {
     "noticias-corridas-de-rua-bons-negocios.html": [
-        " Cada prova foi planejada para receber até 3 mil corredores adultos, além de crianças e pessoas "
-        "com deficiência (PCD).",
+        "Encontrou uma corrida de rua na sua região?",
+        "E se não puder vender dentro do evento?",
+    ],
+}
+
+# imagens trocadas a pedido do cliente (página -> [(src do Webflow, src novo, alt novo)]). O arquivo novo
+# mora em 76/images/, fora da exportação (a cópia do export por cima da 76/ não apaga o que já está lá).
+TROCAR_IMAGENS = {
+    "noticias-corridas-de-rua-bons-negocios.html": [
+        ("images/noticias76-corridas-oportunidades.png", "images/corrida2.jpeg",
+         "Vista aérea da largada de uma Corrida Assaí no estacionamento de uma loja Assaí Atacadista, "
+         "com centenas de corredores de camiseta azul."),
     ],
 }
 
@@ -331,8 +350,17 @@ def sem_fundo_main(css):
                   css)
 
 
+def gestao_como_antes(css):
+    """GESTÃO como estava aprovada: o export v2 (27/11) passou as faixas .rv-g-ciano e .rv-g-onda para
+    #d8f2f3 opaco; a pedido do cliente, ficam como no export anterior (ciano translúcido #00bebe33 na
+    faixa e a onda sem fundo)."""
+    css = re.sub(r"(?m)^(\.rv-g-onda\s*\{[^}]*?)\n[ \t]*background-color:\s*#d8f2f3;", r"\1", css)
+    css = re.sub(r"(?m)^(\.rv-g-ciano\s*\{[^}]*?background-color:\s*)#d8f2f3;", r"\g<1>#00bebe33;", css)
+    return css
+
+
 def converte_css(css):
-    return sem_fundo_main(vw_em_px(forca_celular(css)))
+    return gestao_como_antes(sem_fundo_main(vw_em_px(forca_celular(css))))
 
 
 def sizes_402(valor):
@@ -442,6 +470,15 @@ def converte_html(nome, s):
     for trecho in REMOVER_TRECHOS.get(nome, []):
         assert s.count(trecho) == 1, f"trecho a remover não encontrado (ou repetido) em {nome}: {trecho[:50]}"
         s = s.replace(trecho, "")
+    for velho, novo, alt in TROCAR_IMAGENS.get(nome, []):
+        s, n = re.subn(r'<img src="' + re.escape(velho) + r'"([^>]*?) alt="[^"]*"',
+                       lambda m: f'<img src="{novo}"' + m.group(1) + f' alt="{escape(alt)}"', s)
+        assert n == 1, f"imagem a trocar não encontrada em {nome}: {velho}"
+    for titulo in ROTULOS_SECOES.get(nome, []):
+        s, n = re.subn(r'(<section aria-label=")[^"]*(" class="rv-n2-sec">\s*<div class="rv-n2-col">\s*'
+                       r'<h2 class="rv-n2-inter">(?:<strong>)?)' + re.escape(titulo),
+                       lambda m: m.group(1) + escape(titulo) + m.group(2) + titulo, s)
+        assert n == 1, f"seção não encontrada em {nome}: {titulo}"
 
     # --- <head> ---
     s = s.replace("<html ", '<html lang="pt-BR" ', 1) if " lang=" not in s[:300] else s
@@ -651,6 +688,9 @@ REVISTA76_CSS = """/* =========================================================
 REVISTA76_JS = """/* Revista Assaí #76 — invólucro das páginas vindas do Webflow (comportamento igual ao da #75) */
 (function () {
   "use strict";
+  /* endereço deste arquivo (76/js/revista76.js): os caminhos montados aqui valem tanto nas páginas
+     da 76/ quanto na capa da raiz, que carrega o mesmo arquivo */
+  var BASE_JS = document.currentScript ? document.currentScript.src : location.href;
 
   /* HEAD e RODAPÉ sao desenhos de 402px: em telas menores, reduzidos na proporcao.
      zoom (e nao transform) para que a caixa ocupe no fluxo a altura reduzida. */
@@ -787,7 +827,8 @@ REVISTA76_JS = """/* Revista Assaí #76 — invólucro das páginas vindas do We
       var bt = document.createElement("button");
       bt.type = "button"; bt.className = "rv76-som";
       bt.setAttribute("aria-label", "Ativar o som do vídeo"); bt.setAttribute("aria-pressed", "false");
-      bt.innerHTML = '<img class="rv76-som-bg" src="../75/assets/mkt/ellipse6.svg?v=75-2" alt=""><img class="rv76-som-ico" src="../75/assets/mkt/sound.png?v=75-2" alt="">';
+      var som75 = function (a) { return new URL("../../75/assets/mkt/" + a + "?v=75-2", BASE_JS).href; };
+      bt.innerHTML = '<img class="rv76-som-bg" src="' + som75("ellipse6.svg") + '" alt=""><img class="rv76-som-ico" src="' + som75("sound.png") + '" alt="">';
       wrap.appendChild(bt);
       hv.muted = true;
       bt.addEventListener("click", function (e) {
@@ -848,12 +889,46 @@ REVISTA76_JS = """/* Revista Assaí #76 — invólucro das páginas vindas do We
 """
 
 
+# A capa da raiz (index.html) é a da #76 (publicada em 30/11): a mesma 76/index.html, com os caminhos
+# reescritos para a raiz (os da 76/ ganham "76/", os "../" perdem o prefixo) e a casca da raiz.
+# Quando a #77 for publicada, desligue (False) e trate a raiz pela edição nova.
+PUBLICA_CAPA_RAIZ = True
+
+
+def caminho_raiz(u):
+    if not u or re.match(r"(?i)^(?:[a-z][a-z0-9+.-]*:|//|#)", u):
+        return u
+    return u[3:] if u.startswith("../") else "76/" + u
+
+
+def publica_capa_raiz(ver):
+    s = (DEST / "index.html").read_text(encoding="utf-8")
+    # caminhos dentro de JSON (sorteio) ou montados por script não seriam reescritos
+    assert "data-rv76-random" not in s and "data-ad-carousel" not in s, "capa com sorteio/carrossel: rever publica_capa_raiz"
+
+    def attr(m):
+        nome, val = m.group(1), m.group(2)
+        if nome == "srcset":
+            val = ", ".join(" ".join([caminho_raiz(x.split()[0])] + x.split()[1:]) for x in val.split(","))
+        else:
+            val = caminho_raiz(val)
+        return f' {nome}="{val}"'
+
+    s = re.sub(r'\s(src|href|srcset|poster|data-src|data-video)="([^"]*)"', attr, s)
+    (RAIZ / "index.html").write_text(s, encoding="utf-8", newline="")
+    shell_sync.sincroniza("index.html", ver, False)   # casca da raiz (edição e caminhos)
+    print("publicada: index.html (raiz)")
+
+
 def main():
     # arquivos que a exportação não traz: baixados do CDN do Webflow (ver MIDIA/SCRIPTS_CDN)
     faltam = [d for d in [*MIDIA.values(), *SCRIPTS_CDN.values(), "js/jquery-3.5.1.min.js",
                           *(f"videos/{n}.mp4" for n in ACADEMIA_VIDEOS)] if not (DEST / d).exists()]
     if faltam:
         sys.exit("faltam em 76/ (baixar do CDN do Webflow): " + ", ".join(faltam))
+    faltam = [f"{pg}: {novo}" for pg, lst in TROCAR_IMAGENS.items() for _, novo, _ in lst if not (DEST / novo).exists()]
+    if faltam:
+        sys.exit("faltam em 76/ (imagens de TROCAR_IMAGENS): " + ", ".join(faltam))
     faltam = [f for f in FONTES_ENVIADAS if not (DEST / "fonts" / f).exists()]
     if faltam:
         sys.exit("faltam fontes em 76/fonts/: " + ", ".join(faltam))
@@ -888,6 +963,8 @@ def main():
         f.write_text(converte_html(nome, s), encoding="utf-8", newline="")
         shell_sync.sincroniza(f"76/{nome}", ver, False)   # css/js da casca do desktop
         print("convertida:", nome)
+    if PUBLICA_CAPA_RAIZ:
+        publica_capa_raiz(ver)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,9 @@
 /* Revista Assaí #76 — invólucro das páginas vindas do Webflow (comportamento igual ao da #75) */
 (function () {
   "use strict";
+  /* endereço deste arquivo (76/js/revista76.js): os caminhos montados aqui valem tanto nas páginas
+     da 76/ quanto na capa da raiz, que carrega o mesmo arquivo */
+  var BASE_JS = document.currentScript ? document.currentScript.src : location.href;
 
   /* HEAD e RODAPÉ sao desenhos de 402px: em telas menores, reduzidos na proporcao.
      zoom (e nao transform) para que a caixa ocupe no fluxo a altura reduzida. */
@@ -137,7 +140,8 @@
       var bt = document.createElement("button");
       bt.type = "button"; bt.className = "rv76-som";
       bt.setAttribute("aria-label", "Ativar o som do vídeo"); bt.setAttribute("aria-pressed", "false");
-      bt.innerHTML = '<img class="rv76-som-bg" src="../75/assets/mkt/ellipse6.svg?v=75-2" alt=""><img class="rv76-som-ico" src="../75/assets/mkt/sound.png?v=75-2" alt="">';
+      var som75 = function (a) { return new URL("../../75/assets/mkt/" + a + "?v=75-2", BASE_JS).href; };
+      bt.innerHTML = '<img class="rv76-som-bg" src="' + som75("ellipse6.svg") + '" alt=""><img class="rv76-som-ico" src="' + som75("sound.png") + '" alt="">';
       wrap.appendChild(bt);
       hv.muted = true;
       bt.addEventListener("click", function (e) {

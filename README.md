@@ -1,19 +1,19 @@
 # Revista Assaí Bons Negócios
 
 Site estático em HTML + CSS + JavaScript puro, sem build. Os arquivos do
-repositório são o produto final. Três edições convivem: a **#75** (atual), a
-**#74** e a **#73**, cada uma na sua pasta, com a capa da edição atual e as
-listagens de categoria compartilhadas na raiz.
+repositório são o produto final. Quatro edições convivem: a **#76** (atual), a
+**#75**, a **#74** e a **#73**, cada uma na sua pasta, com a capa da edição atual e
+as listagens de categoria compartilhadas na raiz.
 
 ## Estrutura
 
 ```
-/                     index.html (capa da #75) · categoria-*.html (10) · expediente.html
+/                     index.html (capa da #76) · categoria-*.html (10) · expediente.html
                       editorial.html · parceiros.html · parceiro-1.html … parceiro-5.html
                       css/ (base, shell, shell-desktop, capa, expediente, categoria-*)
                       js/ (+ vendor/) · fonts/
                       assets/ (capa, categorias, expediente, shell + ícones do head/rodapé)
-/76/                  edição #76 em aprovação, vinda do Webflow (ver "Edição #76"); 76/_webflow/ = exportação intacta
+/76/                  edição #76, vinda do Webflow (ver "Edição #76"); 76/_webflow/ = exportação intacta
 /75/                  as 9 matérias da edição #75 + index.html (cópia da capa) + css/ + js/ + assets/
 /74/                  index.html (capa da #74) + as 10 matérias da edição #74 + css/ + js/ + assets/
 /73/                  edição #73 completa
@@ -25,14 +25,16 @@ listagens de categoria compartilhadas na raiz.
 
 ### Navegação
 
-1. O visitante entra pelo `index.html`, a capa da #75 (a #74 fica em `74/index.html`).
+1. O visitante entra pelo `index.html`, a capa da #76 (gerada pelo `scripts/webflow76.py` a partir
+   da `76/index.html`; a capa da #75 fica em `75/index.html`, a da #74 em `74/index.html`).
 2. O menu (horizontal no mobile, na casca lateral no desktop) leva para
    `categoria-*.html`, na raiz.
-3. Cada categoria abre com a matéria da **#75** e lista abaixo as matérias
-   equivalentes da **#74** e da **#73** (a mais recente primeiro). A imagem da
-   chamada da #75 é `assets/categorias/<secao>75.jpg` (804×924, recorte da foto
-   de abertura da matéria).
-4. As matérias da #75 abrem em `75/`, as da #74 em `74/`, as da #73 em `73/`.
+3. Cada categoria abre com a matéria da **#76** e lista abaixo as matérias
+   equivalentes da **#75**, da **#74** e da **#73** (a mais recente primeiro). A imagem
+   da chamada da #76 é `assets/categorias/<secao>76.jpg` (804×924, recorte da imagem
+   do card da matéria na capa da #76). NOTÍCIAS tem duas matérias na #76: a da
+   maquininha na chamada e a de corridas como 1º item da lista (`corridas76.jpg`).
+4. As matérias da #76 abrem em `76/`, as da #75 em `75/`, as da #74 em `74/`, as da #73 em `73/`.
 5. EDITORIAL e PARCEIROS abrem na raiz (`editorial.html`, `parceiros.html` e
    as matérias `parceiro-1.html` … `parceiro-5.html`), copiados da #73. CSS,
    JS e assets continuam em `73/`.
@@ -47,9 +49,10 @@ que mandam para a categoria correspondente, com `meta refresh` e
 
 A partir da #76 o design entrega as páginas exportadas do **Webflow** (já
 responsivas), e não mais pelo Figma. Elas são adaptadas ao formato das edições
-anteriores: casca do desktop, coluna de 402px, HEAD e RODAPÉ da #75. Por
-enquanto a #76 fica só em `76/`, para aprovação; a home e as categorias da raiz
-ainda são da #75.
+anteriores: casca do desktop, coluna de 402px, HEAD e RODAPÉ da #75. Publicada
+na raiz em 30/11: o `index.html` da raiz é a `76/index.html` com os caminhos para `76/`
+(`PUBLICA_CAPA_RAIZ` e `publica_capa_raiz()` no `webflow76.py`, que regrava a raiz a cada
+conversão; desligue quando a #77 for publicada), e as categorias abrem com a #76.
 
 | seção | arquivo |
 | --- | --- |
@@ -112,9 +115,18 @@ O que a conversão faz:
   grade; no celular são rolagem nativa, que o mouse não arrasta. Com mouse,
   arrastar anda um item por vez e para nas pontas (`76/js/revista76.js`); com o
   dedo continua a rolagem nativa.
+- **Imagens trocadas a pedido do cliente** (`TROCAR_IMAGENS`): em NOTÍCIAS corridas, a foto ao
+  lado de "Como encontrar corridas" é a `76/images/corrida2.jpeg` (fica fora da exportação).
+- **Exportação atual: v2, de 27/11** (textos novos em NOTÍCIAS maquininha e corridas). Antes
+  de trocar o export, rode o conversor sobre o atual e confira que nada muda no git: prova que
+  tudo o que foi acrescentado (banners, vídeos, ajustes) está no `webflow76.py`.
 - **Frases removidas a pedido do cliente** ficam em `REMOVER_TRECHOS`, no `webflow76.py`
-  (hoje: em NOTÍCIAS, corridas de rua, "Cada prova foi planejada para receber até 3 mil
-  corredores adultos…"). Se o texto mudar na reexportação, a conversão para e avisa.
+  (hoje vazio: a frase dos "3 mil corredores" saiu do próprio texto no export v2). Se o texto
+  mudar na reexportação, a conversão para e avisa.
+- **Nomes de seção para leitor de tela** (`ROTULOS_SECOES`): no export v2, as duas seções novas
+  de corridas vieram com o `aria-label` de outra seção; passam a usar o próprio intertítulo.
+- **GESTÃO como aprovada** (`gestao_como_antes`): o export v2 passou as faixas `.rv-g-ciano` e
+  `.rv-g-onda` para `#d8f2f3` opaco; a conversão devolve o ciano translúcido de antes.
 - **Vídeos nos cards da capa** (`CARDS_VIDEO`, no `webflow76.py`): o card ganha `data-video`
   e o `revista76.js` troca a imagem por vídeo mudo em loop, que só toca com o card visível
   (com "reduzir movimento" fica a imagem). Hoje: CONSUMIDOR (`home-consumidor.mp4`), PRODUTO
@@ -164,6 +176,7 @@ O que a conversão faz:
   | CONSUMIDOR | story OMO (Unilever) | depois do 1º `rv-bloco` (título e autor) |
   | DELIVERY | sorteio: Celeste, Carmim/Flora, Glade/Johnson | antes da 1ª foto (`rv-figura`), dentro da coluna de texto |
   | NOTÍCIAS (maquininha) | banner 3corações | antes da seção "Quanto custa uma maquininha de cartão?" |
+  | NOTÍCIAS (maquininha) | story em vídeo Passaí (`passai2.mp4`) | antes da seção do simulador ("Taxa média e simulador de uma venda de R$ 100") |
 - **Favicon:** os `<link rel="icon">` e `apple-touch-icon` do Webflow (um "ô"
   magenta) saem. Como a 73, a 74 e a 75, que não declaram favicon, a 76 usa o
   ícone padrão do Assaí que o servidor entrega em `/favicon.ico`.
