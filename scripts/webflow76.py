@@ -21,7 +21,7 @@ from html import escape
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DEST = RAIZ / "76"
 RAW = DEST / "_webflow"
-V = "76-17"
+V = "76-18"
 COL = 402
 
 spec = importlib.util.spec_from_file_location("shell_sync", RAIZ / "scripts/shell_sync.py")
@@ -56,7 +56,8 @@ AJUSTES = {
     # mesmos 20px e o vídeo volta ao topo dela: mesmo lugar e quadro, borda seguindo o arco.
     "principal-poder-de-compra-2027.html":
         ".rv-pi-arco .rv-pi-foto { top: calc(19.87% + 20px); }\n"
-        ".rv-pi-arco .rv-ilustra-video, .rv-pi-arco .rv-pi-img { top: 0 !important; }",
+        ".rv-pi-arco .rv-ilustra-video, .rv-pi-arco .rv-pi-img { top: 0 !important; }\n"
+        ".rv-bloco.is-fim { padding-bottom: 30px; }",
 }
 
 # publicidade (fora do Webflow), arquivos em 76/banners/. Por página, uma lista de
@@ -140,6 +141,13 @@ ANUNCIOS = {
              ("lactalis-4.png", "Publicidade Nestlé Zero, da Lactalis: os três iogurtes Nestlé Zero, de ameixa, "
               "morango e batido, com 0% de açúcar adicionado, 0% de gorduras totais e 0% de lactose. "
               "É mais que zero. É Nestlé zero.", 375, 391)])),
+        # final da matéria, antes do rodapé (depois do último bloco is-fim)
+        ("depois", 'class="rv-bloco is-fim"',
+         anuncio_carrossel("CARROSSEL NIVEA", "Nivea", [
+             ("nivea-1.png", "Publicidade Nivea: mulher sorrindo ao ar livre. Temporada de hidratação.", 391, 375),
+             ("nivea-2.png", "Publicidade Nivea: Sinta na pele o cuidado de Nivea. Temporada de hidratação.", 391, 375),
+             ("nivea-3.png", "Publicidade Nivea: loções Milk e Beleza Radiante, 400 ml. 72h com ainda mais "
+              "hidratação.", 391, 375)])),
     ],
     "gestao-o-que-faz-um-funcionario-ficar.html": [
         ("depois-de-texto", 'class="rv-coluna is-texto"',
