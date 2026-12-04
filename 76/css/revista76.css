@@ -105,7 +105,7 @@
    e escolhe o slide mais proximo */
 .rv76-car-trilho.is-dragging { cursor: grabbing; scroll-snap-type: none; }
 .rv76-car-trilho::-webkit-scrollbar { display: none; }
-.rv76-car-slide { flex: 0 0 100%; aspect-ratio: 375 / 391; scroll-snap-align: start;
+.rv76-car-slide { flex: 0 0 100%; aspect-ratio: var(--rv76-car-ratio, 375 / 391); scroll-snap-align: start;
   scroll-snap-stop: always; overflow: hidden; }
 .rv76-car-slide img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .rv76-car-pontos { height: 32px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #fff; }

@@ -21,7 +21,7 @@ from html import escape
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DEST = RAIZ / "76"
 RAW = DEST / "_webflow"
-V = "76-16"
+V = "76-17"
 COL = 402
 
 spec = importlib.util.spec_from_file_location("shell_sync", RAIZ / "scripts/shell_sync.py")
@@ -87,7 +87,8 @@ def anuncio_img(marca, itens, dentro=False, grade=False):
 def anuncio_carrossel(marca, nome, itens):
     """Carrossel padrão da revista (o da #75): 73/js/ad-carousel.js. 1 slide por vez, bolinhas,
     arraste com mouse e troca automática a cada 4,5 s enquanto aparece na tela.
-    itens: [(arquivo, alt, largura, altura), ...]"""
+    itens: [(arquivo, alt, largura, altura), ...] — a razão do 1º slide vira --rv76-car-ratio."""
+    w0, h0 = itens[0][2], itens[0][3]
     slides = "".join(
         f'<div class="rv76-car-slide" data-ad-slide><img src="banners/{a}?v={V}" alt="{escape(alt)}" '
         f'width="{w}" height="{h}" loading="lazy"></div>' for a, alt, w, h in itens)
@@ -96,7 +97,8 @@ def anuncio_carrossel(marca, nome, itens):
         f'<button type="button"{ativo if i == 0 else ""} '
         f'data-ad-dot="{i}" aria-label="Slide {i + 1} de {len(itens)}"></button>' for i in range(len(itens)))
     return (f"<!-- ============ PUBLICIDADE — {marca} (fora do Webflow) ============ -->\n"
-            f'      <div class="rv76-pub rv76-car" data-ad-carousel aria-label="Publicidade {escape(nome)}">'
+            f'      <div class="rv76-pub rv76-car" data-ad-carousel style="--rv76-car-ratio:{w0}/{h0}" '
+            f'aria-label="Publicidade {escape(nome)}">'
             f'<p class="rv76-pub-rot">Publicidade</p>'
             f'<div class="rv76-car-trilho" data-ad-track tabindex="0">{slides}</div>'
             f'<div class="rv76-car-pontos" role="tablist" aria-label="Slides da publicidade">{pontos}</div></div>')
@@ -176,6 +178,15 @@ ANUNCIOS = {
         ("depois", 'class="rv-bloco"',
          anuncio_video("STORY OMO (UNILEVER)", "consumior-unilever.mp4", "Publicidade OMO: lavagem perfeita, agora "
                        "é OMO Todo Ciclo. Caixa do sabão em pó OMO Todo Ciclo.")),
+        # logo abaixo da legenda do Sérgio Moscoso (antes dos passos "Antes de aderir à onda")
+        ("antes-da-tag", '<div class="rv-cs-passos">',
+         anuncio_carrossel("CARROSSEL POLENGUINHO", "Polenguinho", [
+             ("polenghi-1.png", "Publicidade Polenguinho: Arraste pro lado e veja o queijinho que toda "
+              "fominha adora. Logo Polenguinho e Assaí Atacadista.", 391, 375),
+             ("polenghi-2.png", "Publicidade Polenguinho: Cremoso. Caixas de Polenguinho sabor original, "
+              "leve 24 pague 20. Disponível no Assaí Atacadista.", 391, 375),
+             ("polenghi-3.png", "Publicidade Polenguinho: personagem do Polenguinho com porção de queijo "
+              "processado UHT 17 g. Disponível no Assaí Atacadista.", 391, 375)])),
     ],
     "delivery-quando-a-embalagem-vira-experiencia.html": [
         ("antes-da-tag", '<figure class="rv-figura">',
@@ -666,7 +677,7 @@ REVISTA76_CSS = """/* =========================================================
    e escolhe o slide mais proximo */
 .rv76-car-trilho.is-dragging { cursor: grabbing; scroll-snap-type: none; }
 .rv76-car-trilho::-webkit-scrollbar { display: none; }
-.rv76-car-slide { flex: 0 0 100%; aspect-ratio: 375 / 391; scroll-snap-align: start;
+.rv76-car-slide { flex: 0 0 100%; aspect-ratio: var(--rv76-car-ratio, 375 / 391); scroll-snap-align: start;
   scroll-snap-stop: always; overflow: hidden; }
 .rv76-car-slide img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .rv76-car-pontos { height: 32px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #fff; }
