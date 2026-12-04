@@ -21,7 +21,7 @@ from html import escape
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DEST = RAIZ / "76"
 RAW = DEST / "_webflow"
-V = "76-21"
+V = "76-22"
 COL = 402
 
 spec = importlib.util.spec_from_file_location("shell_sync", RAIZ / "scripts/shell_sync.py")
@@ -210,10 +210,13 @@ ANUNCIOS = {
               "mais definidos por fora. Linha Dove Cachos Esculturais no Assaí Atacadista.")])),
     ],
     "consumidor-alimentos-funcionais-exigem-rigor.html": [
+        # sorteio OMO / Dove (Unilever), depois do 1º rv-bloco
         ("depois", 'class="rv-bloco"',
-         anuncio_video("STORY OMO (UNILEVER)", [
+         anuncio_video("STORIES OMO / UNILEVER (SORTEIO)", [
              ("consumior-unilever.mp4", "Publicidade OMO: lavagem perfeita, agora é OMO Todo Ciclo. "
-              "Caixa do sabão em pó OMO Todo Ciclo.")])),
+              "Caixa do sabão em pó OMO Todo Ciclo."),
+             ("unilever.mp4", "Publicidade Dove (Unilever): Novo. Cachos esculturais — cachos 100% "
+              "restaurados por dentro, mais definidos por fora. Linha Dove Cachos Esculturais no Assaí.")])),
         # logo abaixo da legenda do Sérgio Moscoso (antes dos passos "Antes de aderir à onda")
         ("antes-da-tag", '<div class="rv-cs-passos">',
          anuncio_carrossel("CARROSSEL POLENGUINHO", "Polenguinho", [
