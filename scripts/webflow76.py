@@ -21,7 +21,7 @@ from html import escape
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DEST = RAIZ / "76"
 RAW = DEST / "_webflow"
-V = "76-18"
+V = "76-19"
 COL = 402
 
 spec = importlib.util.spec_from_file_location("shell_sync", RAIZ / "scripts/shell_sync.py")
@@ -153,6 +153,15 @@ ANUNCIOS = {
         ("depois-de-texto", 'class="rv-coluna is-texto"',
          anuncio_video("STORY TAKIS (BIMBO)", "gestao-bimbo.mp4", "Publicidade Takis: Se joga na intensidade. "
                        "Encontre Takis no Assaí! Pacote de Takis Intense Nacho sobre fundo colorido.")),
+        # entre a fonte Michael Page (fim do bloco 69%) e o "Ponto 2 de 6"
+        ("antes", 'data-ponto-faixa="2"',
+         anuncio_carrossel("CARROSSEL ALKLIN", "Alklin", [
+             ("alklin-1.jpg", "Publicidade Alklin: Soluções que trazem praticidade na sua limpeza! "
+              "Panotek, pano reutilizável — 1 rolo com 40 panos.", 815, 781),
+             ("alklin-2.jpg", "Publicidade Alklin: Soluções que trazem praticidade na sua limpeza! "
+              "Brilhex, esponja multiuso — leve 4 pague 3.", 815, 781),
+             ("alklin-3.jpg", "Publicidade Alklin: Soluções que trazem praticidade na sua limpeza! "
+              "Vassoura alklin para uso dentro e fora.", 815, 781)])),
     ],
     "produto-reinventar-salgado.html": [
         ("depois", 'class="rv-bloco"',
