@@ -21,7 +21,7 @@ from html import escape
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DEST = RAIZ / "76"
 RAW = DEST / "_webflow"
-V = "76-19"
+V = "76-20"
 COL = 402
 
 spec = importlib.util.spec_from_file_location("shell_sync", RAIZ / "scripts/shell_sync.py")
@@ -105,9 +105,17 @@ def anuncio_carrossel(marca, nome, itens):
             f'<div class="rv76-car-pontos" role="tablist" aria-label="Slides da publicidade">{pontos}</div></div>')
 
 
-def anuncio_video(marca, arquivo, alt):
-    return anuncio(marca, f'<video src="banners/{arquivo}?v={V}" width="720" height="1280" muted loop '
-                          f'playsinline preload="metadata" aria-label="{escape(alt)}"></video>')
+def anuncio_video(marca, itens):
+    """itens: [(arquivo, alt), ...]. Com mais de um, o JS sorteia um por visita
+    (o HTML já traz o primeiro, que aparece sem JavaScript). Story 9:16, 720×1280."""
+    a, alt = itens[0]
+    video = (f'<video src="banners/{a}?v={V}" width="720" height="1280" muted loop '
+             f'playsinline preload="metadata" aria-label="{escape(alt)}"></video>')
+    attr = ""
+    if len(itens) > 1:
+        lista = [[f"banners/{x[0]}?v={V}", x[1]] for x in itens]
+        attr = ' data-rv76-random="' + escape(json.dumps(lista, ensure_ascii=False), quote=True) + '"'
+    return anuncio(marca, video, "", attr)
 
 
 # Capa: cards cuja imagem de fundo é trocada por vídeo (mudo, em loop, só toca visível). Chave = classe
@@ -151,8 +159,9 @@ ANUNCIOS = {
     ],
     "gestao-o-que-faz-um-funcionario-ficar.html": [
         ("depois-de-texto", 'class="rv-coluna is-texto"',
-         anuncio_video("STORY TAKIS (BIMBO)", "gestao-bimbo.mp4", "Publicidade Takis: Se joga na intensidade. "
-                       "Encontre Takis no Assaí! Pacote de Takis Intense Nacho sobre fundo colorido.")),
+         anuncio_video("STORY TAKIS (BIMBO)", [
+             ("gestao-bimbo.mp4", "Publicidade Takis: Se joga na intensidade. Encontre Takis no Assaí! "
+              "Pacote de Takis Intense Nacho sobre fundo colorido.")])),
         # entre a fonte Michael Page (fim do bloco 69%) e o "Ponto 2 de 6"
         ("antes", 'data-ponto-faixa="2"',
          anuncio_carrossel("CARROSSEL ALKLIN", "Alklin", [
@@ -165,7 +174,9 @@ ANUNCIOS = {
     ],
     "produto-reinventar-salgado.html": [
         ("depois", 'class="rv-bloco"',
-         anuncio_video("STORY MATURATTA (JBS)", "produto-jbs.mp4", "Publicidade Maturatta Friboi: Antes da grelha acender, os preparativos já começaram. Antecipe as compras. Cortes de carne na grelha e embalagens de produtos Maturatta.")),
+         anuncio_video("STORY MATURATTA (JBS)", [
+             ("produto-jbs.mp4", "Publicidade Maturatta Friboi: Antes da grelha acender, os preparativos já "
+              "começaram. Antecipe as compras. Cortes de carne na grelha e embalagens de produtos Maturatta.")])),
     ],
     "academia-ideias-que-transformam.html": [
         ("depois", 'class="rv-lead-bloco"',
@@ -188,13 +199,19 @@ ANUNCIOS = {
               "Embalagens do creme dental Sensodyne.", 391, 375)])),
     ],
     "mkt-digital-influenciador-no-restaurante.html": [
+        # sorteio Aurora / Dove, logo acima de "Quem avalia é o cliente"
         ("antes", 'aria-labelledby="mkt-cliente"',
-         anuncio_video("STORY AURORA", "mkt-aurora.mp4", "Publicidade Aurora: Se tem Aurora, só melhora. Pessoas provam linguiças e empanados de frango da Aurora; embalagens dos produtos aparecem no fim.")),
+         anuncio_video("STORIES AURORA / DOVE (SORTEIO)", [
+             ("mkt-aurora.mp4", "Publicidade Aurora: Se tem Aurora, só melhora. Pessoas provam linguiças e "
+              "empanados de frango da Aurora; embalagens dos produtos aparecem no fim."),
+             ("dove.mp4", "Publicidade Dove: Novo. Cachos esculturais — cachos 100% restaurados por dentro, "
+              "mais definidos por fora. Linha Dove Cachos Esculturais no Assaí Atacadista.")])),
     ],
     "consumidor-alimentos-funcionais-exigem-rigor.html": [
         ("depois", 'class="rv-bloco"',
-         anuncio_video("STORY OMO (UNILEVER)", "consumior-unilever.mp4", "Publicidade OMO: lavagem perfeita, agora "
-                       "é OMO Todo Ciclo. Caixa do sabão em pó OMO Todo Ciclo.")),
+         anuncio_video("STORY OMO (UNILEVER)", [
+             ("consumior-unilever.mp4", "Publicidade OMO: lavagem perfeita, agora é OMO Todo Ciclo. "
+              "Caixa do sabão em pó OMO Todo Ciclo.")])),
         # logo abaixo da legenda do Sérgio Moscoso (antes dos passos "Antes de aderir à onda")
         ("antes-da-tag", '<div class="rv-cs-passos">',
          anuncio_carrossel("CARROSSEL POLENGUINHO", "Polenguinho", [
@@ -220,8 +237,9 @@ ANUNCIOS = {
          anuncio_img("BANNER 3CORAÇÕES", [("noticias-3coracoes.png", "Publicidade 3corações: escolhas especiais "
                      "para a sua primavera. Cafés 3corações sobre pedestais com flores.", 391, 375)])),
         ("antes", 'aria-label="Taxa média e simulador de uma venda de R$ 100"',
-         anuncio_video("STORY PASSAÍ", "passai2.mp4", "Publicidade cartão Passaí: sua compra mais barata, pague preço "
-                       "de atacado a partir da 1ª unidade. Casal sorridente mostra o cartão Passaí Visa Gold, do Itaú.")),
+         anuncio_video("STORY PASSAÍ", [
+             ("passai2.mp4", "Publicidade cartão Passaí: sua compra mais barata, pague preço de atacado a "
+              "partir da 1ª unidade. Casal sorridente mostra o cartão Passaí Visa Gold, do Itaú.")])),
     ],
 }
 
@@ -820,14 +838,17 @@ REVISTA76_JS = """/* Revista Assaí #76 — invólucro das páginas vindas do We
     t.addEventListener("pointercancel", function () { x0 = null; });
   });
 
-  /* publicidade (ANUNCIOS no webflow76.py): conjuntos de banners mostram um sorteado por visita;
-     story em video e mudo, em loop, e so toca enquanto aparece (com "reduzir movimento": parado, com controles) */
+  /* publicidade (ANUNCIOS no webflow76.py): conjuntos de banners/stories mostram um sorteado por visita
+     (img ou video); story em video e mudo, em loop, e so toca enquanto aparece (com "reduzir movimento":
+     parado, com controles) */
   var pubs = document.querySelectorAll(".page [data-rv76-random]");
   for (var pi = 0; pi < pubs.length; pi++) {
     try {
       var sorteio = JSON.parse(pubs[pi].getAttribute("data-rv76-random"));
-      var it = sorteio[Math.floor(Math.random() * sorteio.length)], im = pubs[pi].querySelector("img");
-      if (im && it) { im.src = it[0]; im.alt = it[1]; im.width = it[2]; im.height = it[3]; }
+      var it = sorteio[Math.floor(Math.random() * sorteio.length)];
+      var im = pubs[pi].querySelector("img"), vd = pubs[pi].querySelector("video");
+      if (im && it) { im.src = it[0]; im.alt = it[1]; if (it[2]) im.width = it[2]; if (it[3]) im.height = it[3]; }
+      if (vd && it) { vd.src = it[0]; vd.setAttribute("aria-label", it[1]); vd.load(); }
     } catch (err) {}
   }
   var reduzPub = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
