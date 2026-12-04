@@ -21,7 +21,7 @@ from html import escape
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DEST = RAIZ / "76"
 RAW = DEST / "_webflow"
-V = "76-23"
+V = "76-25"
 COL = 402
 
 spec = importlib.util.spec_from_file_location("shell_sync", RAIZ / "scripts/shell_sync.py")
@@ -198,7 +198,9 @@ ANUNCIOS = {
              ("novonegocio-goldenplast.png", "Publicidade Goldenplast: talheres Linha Master. Qualidade e "
               "resistência para o seu dia a dia! Disponível na rede Assaí Atacadista.", 375, 391),
              ("novonegocio-haleaon.png", "Publicidade Sensodyne: o cuidado da sensibilidade começa hoje. "
-              "Embalagens do creme dental Sensodyne.", 391, 375)])),
+              "Embalagens do creme dental Sensodyne.", 391, 375),
+             ("novonegocio-cepera.jpg", "Publicidade Cepêra: Vai com Brasil. Molhos de pimenta Extra Forte, "
+              "Sriracha e Sweet Chilli, 170 ml.", 375, 391)])),
     ],
     "mkt-digital-influenciador-no-restaurante.html": [
         # sorteio Aurora / Dove, logo acima de "Quem avalia é o cliente"
