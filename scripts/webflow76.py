@@ -21,7 +21,7 @@ from html import escape
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DEST = RAIZ / "76"
 RAW = DEST / "_webflow"
-V = "76-22"
+V = "76-23"
 COL = 402
 
 spec = importlib.util.spec_from_file_location("shell_sync", RAIZ / "scripts/shell_sync.py")
@@ -235,7 +235,9 @@ ANUNCIOS = {
              ("delivery-flora.png", "Publicidade Carmim Reguengos, da Casa Flora: Olaria tem uma opção para cada "
               "gosto. Duas garrafas de vinho Olaria. Beba com moderação.", 391, 375),
              ("delivery-johnson.jpg", "Publicidade Glade, da SC Johnson: casa de novela? Chá Branco nela. "
-              "Aromatizadores Glade Chá Branco.", 391, 375)], dentro=True)),
+              "Aromatizadores Glade Chá Branco.", 391, 375),
+             ("delivery-brspice.png", "Publicidade BR Spices: Cozinha criativa. Sal rosa do Himalaia fino, "
+              "+ de 30 minerais essenciais. Embalagens e moedor BR Spices.", 815, 782)], dentro=True)),
     ],
     "noticias-como-escolher-maquininha-de-cartao.html": [
         ("antes-de-texto", "Quanto custa uma maquininha de cartão?",
