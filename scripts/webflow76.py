@@ -21,7 +21,7 @@ from html import escape
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DEST = RAIZ / "76"
 RAW = DEST / "_webflow"
-V = "76-16"
+V = "76-28"
 COL = 402
 
 spec = importlib.util.spec_from_file_location("shell_sync", RAIZ / "scripts/shell_sync.py")
@@ -56,7 +56,8 @@ AJUSTES = {
     # mesmos 20px e o vídeo volta ao topo dela: mesmo lugar e quadro, borda seguindo o arco.
     "principal-poder-de-compra-2027.html":
         ".rv-pi-arco .rv-pi-foto { top: calc(19.87% + 20px); }\n"
-        ".rv-pi-arco .rv-ilustra-video, .rv-pi-arco .rv-pi-img { top: 0 !important; }",
+        ".rv-pi-arco .rv-ilustra-video, .rv-pi-arco .rv-pi-img { top: 0 !important; }\n"
+        ".rv-bloco.is-fim { padding-bottom: 30px; }",
 }
 
 # publicidade (fora do Webflow), arquivos em 76/banners/. Por página, uma lista de
@@ -87,7 +88,8 @@ def anuncio_img(marca, itens, dentro=False, grade=False):
 def anuncio_carrossel(marca, nome, itens):
     """Carrossel padrão da revista (o da #75): 73/js/ad-carousel.js. 1 slide por vez, bolinhas,
     arraste com mouse e troca automática a cada 4,5 s enquanto aparece na tela.
-    itens: [(arquivo, alt, largura, altura), ...]"""
+    itens: [(arquivo, alt, largura, altura), ...] — a razão do 1º slide vira --rv76-car-ratio."""
+    w0, h0 = itens[0][2], itens[0][3]
     slides = "".join(
         f'<div class="rv76-car-slide" data-ad-slide><img src="banners/{a}?v={V}" alt="{escape(alt)}" '
         f'width="{w}" height="{h}" loading="lazy"></div>' for a, alt, w, h in itens)
@@ -96,15 +98,24 @@ def anuncio_carrossel(marca, nome, itens):
         f'<button type="button"{ativo if i == 0 else ""} '
         f'data-ad-dot="{i}" aria-label="Slide {i + 1} de {len(itens)}"></button>' for i in range(len(itens)))
     return (f"<!-- ============ PUBLICIDADE — {marca} (fora do Webflow) ============ -->\n"
-            f'      <div class="rv76-pub rv76-car" data-ad-carousel aria-label="Publicidade {escape(nome)}">'
+            f'      <div class="rv76-pub rv76-car" data-ad-carousel style="--rv76-car-ratio:{w0}/{h0}" '
+            f'aria-label="Publicidade {escape(nome)}">'
             f'<p class="rv76-pub-rot">Publicidade</p>'
             f'<div class="rv76-car-trilho" data-ad-track tabindex="0">{slides}</div>'
             f'<div class="rv76-car-pontos" role="tablist" aria-label="Slides da publicidade">{pontos}</div></div>')
 
 
-def anuncio_video(marca, arquivo, alt):
-    return anuncio(marca, f'<video src="banners/{arquivo}?v={V}" width="720" height="1280" muted loop '
-                          f'playsinline preload="metadata" aria-label="{escape(alt)}"></video>')
+def anuncio_video(marca, itens):
+    """itens: [(arquivo, alt), ...]. Com mais de um, o JS sorteia um por visita
+    (o HTML já traz o primeiro, que aparece sem JavaScript). Story 9:16, 720×1280."""
+    a, alt = itens[0]
+    video = (f'<video src="banners/{a}?v={V}" width="720" height="1280" muted loop '
+             f'playsinline preload="metadata" aria-label="{escape(alt)}"></video>')
+    attr = ""
+    if len(itens) > 1:
+        lista = [[f"banners/{x[0]}?v={V}", x[1]] for x in itens]
+        attr = ' data-rv76-random="' + escape(json.dumps(lista, ensure_ascii=False), quote=True) + '"'
+    return anuncio(marca, video, "", attr)
 
 
 # Capa: cards cuja imagem de fundo é trocada por vídeo (mudo, em loop, só toca visível). Chave = classe
@@ -138,15 +149,36 @@ ANUNCIOS = {
              ("lactalis-4.png", "Publicidade Nestlé Zero, da Lactalis: os três iogurtes Nestlé Zero, de ameixa, "
               "morango e batido, com 0% de açúcar adicionado, 0% de gorduras totais e 0% de lactose. "
               "É mais que zero. É Nestlé zero.", 375, 391)])),
+        # final da matéria, antes do rodapé (depois do último bloco is-fim)
+        ("depois", 'class="rv-bloco is-fim"',
+         anuncio_carrossel("CARROSSEL NIVEA", "Nivea", [
+             ("nivea-1.png", "Publicidade Nivea: mulher sorrindo ao ar livre. Temporada de hidratação.", 391, 375),
+             ("nivea-2.png", "Publicidade Nivea: Sinta na pele o cuidado de Nivea. Temporada de hidratação.", 391, 375),
+             ("nivea-3.png", "Publicidade Nivea: loções Milk e Beleza Radiante, 400 ml. 72h com ainda mais "
+              "hidratação.", 391, 375)])),
     ],
     "gestao-o-que-faz-um-funcionario-ficar.html": [
         ("depois-de-texto", 'class="rv-coluna is-texto"',
-         anuncio_video("STORY TAKIS (BIMBO)", "gestao-bimbo.mp4", "Publicidade Takis: Se joga na intensidade. "
-                       "Encontre Takis no Assaí! Pacote de Takis Intense Nacho sobre fundo colorido.")),
+         anuncio_video("STORY TAKIS (BIMBO)", [
+             ("gestao-bimbo.mp4", "Publicidade Takis: Se joga na intensidade. Encontre Takis no Assaí! "
+              "Pacote de Takis Intense Nacho sobre fundo colorido.")])),
+        # entre a fonte Michael Page (fim do bloco 69%) e o "Ponto 2 de 6"
+        ("antes", 'data-ponto-faixa="2"',
+         anuncio_carrossel("CARROSSEL ALKLIN", "Alklin", [
+             ("alklin-1.jpg", "Publicidade Alklin: Soluções que trazem praticidade na sua limpeza! "
+              "Panotek, pano reutilizável — 1 rolo com 40 panos.", 815, 781),
+             ("alklin-2.jpg", "Publicidade Alklin: Soluções que trazem praticidade na sua limpeza! "
+              "Brilhex, esponja multiuso — leve 4 pague 3.", 815, 781),
+             ("alklin-3.jpg", "Publicidade Alklin: Soluções que trazem praticidade na sua limpeza! "
+              "Vassoura alklin para uso dentro e fora.", 815, 781)])),
     ],
     "produto-reinventar-salgado.html": [
+        # sorteio Maturatta / Pantene, depois do 1º rv-bloco (título e autor)
         ("depois", 'class="rv-bloco"',
-         anuncio_video("STORY MATURATTA (JBS)", "produto-jbs.mp4", "Publicidade Maturatta Friboi: Antes da grelha acender, os preparativos já começaram. Antecipe as compras. Cortes de carne na grelha e embalagens de produtos Maturatta.")),
+         anuncio_video("STORIES MATURATTA / PANTENE (SORTEIO)", [
+             ("produto-jbs.mp4", "Publicidade Maturatta Friboi: Antes da grelha acender, os preparativos já "
+              "começaram. Antecipe as compras. Cortes de carne na grelha e embalagens de produtos Maturatta."),
+             ("pantene.mp4", "Publicidade Pantene: máscara e leave-in Pantene em embalagens douradas.")])),
     ],
     "academia-ideias-que-transformam.html": [
         ("depois", 'class="rv-lead-bloco"',
@@ -156,7 +188,9 @@ ANUNCIOS = {
              ("academia-kim.png", "Publicidade Kim Nobre: pães macios por dentro, irresistíveis por inteiro. "
               "Experimente as versões original e integral.", 375, 391),
              ("academia-santamaria.png", "Publicidade Esfrelux, da Santa Maria: a escolha inteligente para quem "
-              "vive em ritmo acelerado. Experimente agora!", 375, 391)])),
+              "vive em ritmo acelerado. Experimente agora!", 375, 391),
+             ("academia-davene.png", "Publicidade Davene Lafiore: Transforme o banho em um momento de "
+              "autocuidado. Sabonetes veganos flor de erva-doce, lavanda e baunilha.", 375, 391)])),
     ],
     "novo-negocio-comodato-cuidados-antes-de-aceitar.html": [
         ("depois", 'class="rv-bloco is-editoria"',
@@ -166,16 +200,36 @@ ANUNCIOS = {
              ("novonegocio-goldenplast.png", "Publicidade Goldenplast: talheres Linha Master. Qualidade e "
               "resistência para o seu dia a dia! Disponível na rede Assaí Atacadista.", 375, 391),
              ("novonegocio-haleaon.png", "Publicidade Sensodyne: o cuidado da sensibilidade começa hoje. "
-              "Embalagens do creme dental Sensodyne.", 391, 375)])),
+              "Embalagens do creme dental Sensodyne.", 391, 375),
+             ("novonegocio-cepera.jpg", "Publicidade Cepêra: Vai com Brasil. Molhos de pimenta Extra Forte, "
+              "Sriracha e Sweet Chilli, 170 ml.", 375, 391)])),
     ],
     "mkt-digital-influenciador-no-restaurante.html": [
+        # sorteio Aurora / Dove, logo acima de "Quem avalia é o cliente"
         ("antes", 'aria-labelledby="mkt-cliente"',
-         anuncio_video("STORY AURORA", "mkt-aurora.mp4", "Publicidade Aurora: Se tem Aurora, só melhora. Pessoas provam linguiças e empanados de frango da Aurora; embalagens dos produtos aparecem no fim.")),
+         anuncio_video("STORIES AURORA / DOVE (SORTEIO)", [
+             ("mkt-aurora.mp4", "Publicidade Aurora: Se tem Aurora, só melhora. Pessoas provam linguiças e "
+              "empanados de frango da Aurora; embalagens dos produtos aparecem no fim."),
+             ("dove.mp4", "Publicidade Dove: Novo. Cachos esculturais — cachos 100% restaurados por dentro, "
+              "mais definidos por fora. Linha Dove Cachos Esculturais no Assaí Atacadista.")])),
     ],
     "consumidor-alimentos-funcionais-exigem-rigor.html": [
+        # sorteio OMO / Dove (Unilever), depois do 1º rv-bloco
         ("depois", 'class="rv-bloco"',
-         anuncio_video("STORY OMO (UNILEVER)", "consumior-unilever.mp4", "Publicidade OMO: lavagem perfeita, agora "
-                       "é OMO Todo Ciclo. Caixa do sabão em pó OMO Todo Ciclo.")),
+         anuncio_video("STORIES OMO / UNILEVER (SORTEIO)", [
+             ("consumior-unilever.mp4", "Publicidade OMO: lavagem perfeita, agora é OMO Todo Ciclo. "
+              "Caixa do sabão em pó OMO Todo Ciclo."),
+             ("unilever.mp4", "Publicidade Dove (Unilever): Novo. Cachos esculturais — cachos 100% "
+              "restaurados por dentro, mais definidos por fora. Linha Dove Cachos Esculturais no Assaí.")])),
+        # logo abaixo da legenda do Sérgio Moscoso (antes dos passos "Antes de aderir à onda")
+        ("antes-da-tag", '<div class="rv-cs-passos">',
+         anuncio_carrossel("CARROSSEL POLENGUINHO", "Polenguinho", [
+             ("polenghi-1.png", "Publicidade Polenguinho: Arraste pro lado e veja o queijinho que toda "
+              "fominha adora. Logo Polenguinho e Assaí Atacadista.", 391, 375),
+             ("polenghi-2.png", "Publicidade Polenguinho: Cremoso. Caixas de Polenguinho sabor original, "
+              "leve 24 pague 20. Disponível no Assaí Atacadista.", 391, 375),
+             ("polenghi-3.png", "Publicidade Polenguinho: personagem do Polenguinho com porção de queijo "
+              "processado UHT 17 g. Disponível no Assaí Atacadista.", 391, 375)])),
     ],
     "delivery-quando-a-embalagem-vira-experiencia.html": [
         ("antes-da-tag", '<figure class="rv-figura">',
@@ -185,15 +239,24 @@ ANUNCIOS = {
              ("delivery-flora.png", "Publicidade Carmim Reguengos, da Casa Flora: Olaria tem uma opção para cada "
               "gosto. Duas garrafas de vinho Olaria. Beba com moderação.", 391, 375),
              ("delivery-johnson.jpg", "Publicidade Glade, da SC Johnson: casa de novela? Chá Branco nela. "
-              "Aromatizadores Glade Chá Branco.", 391, 375)], dentro=True)),
+              "Aromatizadores Glade Chá Branco.", 391, 375),
+             ("delivery-brspice.png", "Publicidade BR Spices: Cozinha criativa. Sal rosa do Himalaia fino, "
+              "+ de 30 minerais essenciais. Embalagens e moedor BR Spices.", 815, 782),
+             ("delivery-albany.png", "Publicidade Albany: Celebre seu banho. Sabonetes Albany Men, Perfume e "
+              "Natureza, Hidratação e Gelato. Dermatologicamente testado.", 375, 391)], dentro=True)),
     ],
     "noticias-como-escolher-maquininha-de-cartao.html": [
         ("antes-de-texto", "Quanto custa uma maquininha de cartão?",
-         anuncio_img("BANNER 3CORAÇÕES", [("noticias-3coracoes.png", "Publicidade 3corações: escolhas especiais "
-                     "para a sua primavera. Cafés 3corações sobre pedestais com flores.", 391, 375)])),
+         anuncio_img("BANNERS NOTÍCIAS MAQUININHA (SORTEIO)", [
+             ("noticias-3coracoes.png", "Publicidade 3corações: escolhas especiais para a sua primavera. "
+              "Cafés 3corações sobre pedestais com flores.", 391, 375),
+             # mesma arte Davene da ACADEMIA
+             ("academia-davene.png", "Publicidade Davene Lafiore: Transforme o banho em um momento de "
+              "autocuidado. Sabonetes veganos flor de erva-doce, lavanda e baunilha.", 375, 391)])),
         ("antes", 'aria-label="Taxa média e simulador de uma venda de R$ 100"',
-         anuncio_video("STORY PASSAÍ", "passai2.mp4", "Publicidade cartão Passaí: sua compra mais barata, pague preço "
-                       "de atacado a partir da 1ª unidade. Casal sorridente mostra o cartão Passaí Visa Gold, do Itaú.")),
+         anuncio_video("STORY PASSAÍ", [
+             ("passai2.mp4", "Publicidade cartão Passaí: sua compra mais barata, pague preço de atacado a "
+              "partir da 1ª unidade. Casal sorridente mostra o cartão Passaí Visa Gold, do Itaú.")])),
     ],
 }
 
@@ -666,7 +729,7 @@ REVISTA76_CSS = """/* =========================================================
    e escolhe o slide mais proximo */
 .rv76-car-trilho.is-dragging { cursor: grabbing; scroll-snap-type: none; }
 .rv76-car-trilho::-webkit-scrollbar { display: none; }
-.rv76-car-slide { flex: 0 0 100%; aspect-ratio: 375 / 391; scroll-snap-align: start;
+.rv76-car-slide { flex: 0 0 100%; aspect-ratio: var(--rv76-car-ratio, 375 / 391); scroll-snap-align: start;
   scroll-snap-stop: always; overflow: hidden; }
 .rv76-car-slide img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .rv76-car-pontos { height: 32px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #fff; }
@@ -792,14 +855,17 @@ REVISTA76_JS = """/* Revista Assaí #76 — invólucro das páginas vindas do We
     t.addEventListener("pointercancel", function () { x0 = null; });
   });
 
-  /* publicidade (ANUNCIOS no webflow76.py): conjuntos de banners mostram um sorteado por visita;
-     story em video e mudo, em loop, e so toca enquanto aparece (com "reduzir movimento": parado, com controles) */
+  /* publicidade (ANUNCIOS no webflow76.py): conjuntos de banners/stories mostram um sorteado por visita
+     (img ou video); story em video e mudo, em loop, e so toca enquanto aparece (com "reduzir movimento":
+     parado, com controles) */
   var pubs = document.querySelectorAll(".page [data-rv76-random]");
   for (var pi = 0; pi < pubs.length; pi++) {
     try {
       var sorteio = JSON.parse(pubs[pi].getAttribute("data-rv76-random"));
-      var it = sorteio[Math.floor(Math.random() * sorteio.length)], im = pubs[pi].querySelector("img");
-      if (im && it) { im.src = it[0]; im.alt = it[1]; im.width = it[2]; im.height = it[3]; }
+      var it = sorteio[Math.floor(Math.random() * sorteio.length)];
+      var im = pubs[pi].querySelector("img"), vd = pubs[pi].querySelector("video");
+      if (im && it) { im.src = it[0]; im.alt = it[1]; if (it[2]) im.width = it[2]; if (it[3]) im.height = it[3]; }
+      if (vd && it) { vd.src = it[0]; vd.setAttribute("aria-label", it[1]); vd.load(); }
     } catch (err) {}
   }
   var reduzPub = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
