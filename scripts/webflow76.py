@@ -21,7 +21,7 @@ from html import escape
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DEST = RAIZ / "76"
 RAW = DEST / "_webflow"
-V = "76-26"
+V = "76-27"
 COL = 402
 
 spec = importlib.util.spec_from_file_location("shell_sync", RAIZ / "scripts/shell_sync.py")
@@ -245,8 +245,12 @@ ANUNCIOS = {
     ],
     "noticias-como-escolher-maquininha-de-cartao.html": [
         ("antes-de-texto", "Quanto custa uma maquininha de cartão?",
-         anuncio_img("BANNER 3CORAÇÕES", [("noticias-3coracoes.png", "Publicidade 3corações: escolhas especiais "
-                     "para a sua primavera. Cafés 3corações sobre pedestais com flores.", 391, 375)])),
+         anuncio_img("BANNERS NOTÍCIAS MAQUININHA (SORTEIO)", [
+             ("noticias-3coracoes.png", "Publicidade 3corações: escolhas especiais para a sua primavera. "
+              "Cafés 3corações sobre pedestais com flores.", 391, 375),
+             # mesma arte Davene da ACADEMIA
+             ("academia-davene.png", "Publicidade Davene Lafiore: Transforme o banho em um momento de "
+              "autocuidado. Sabonetes veganos flor de erva-doce, lavanda e baunilha.", 375, 391)])),
         ("antes", 'aria-label="Taxa média e simulador de uma venda de R$ 100"',
          anuncio_video("STORY PASSAÍ", [
              ("passai2.mp4", "Publicidade cartão Passaí: sua compra mais barata, pague preço de atacado a "
