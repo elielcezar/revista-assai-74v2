@@ -21,7 +21,7 @@ from html import escape
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DEST = RAIZ / "76"
 RAW = DEST / "_webflow"
-V = "76-25"
+V = "76-26"
 COL = 402
 
 spec = importlib.util.spec_from_file_location("shell_sync", RAIZ / "scripts/shell_sync.py")
@@ -188,7 +188,9 @@ ANUNCIOS = {
              ("academia-kim.png", "Publicidade Kim Nobre: pães macios por dentro, irresistíveis por inteiro. "
               "Experimente as versões original e integral.", 375, 391),
              ("academia-santamaria.png", "Publicidade Esfrelux, da Santa Maria: a escolha inteligente para quem "
-              "vive em ritmo acelerado. Experimente agora!", 375, 391)])),
+              "vive em ritmo acelerado. Experimente agora!", 375, 391),
+             ("academia-davene.png", "Publicidade Davene Lafiore: Transforme o banho em um momento de "
+              "autocuidado. Sabonetes veganos flor de erva-doce, lavanda e baunilha.", 375, 391)])),
     ],
     "novo-negocio-comodato-cuidados-antes-de-aceitar.html": [
         ("depois", 'class="rv-bloco is-editoria"',
