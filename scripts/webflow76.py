@@ -21,7 +21,7 @@ from html import escape
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DEST = RAIZ / "76"
 RAW = DEST / "_webflow"
-V = "76-20"
+V = "76-21"
 COL = 402
 
 spec = importlib.util.spec_from_file_location("shell_sync", RAIZ / "scripts/shell_sync.py")
@@ -173,10 +173,12 @@ ANUNCIOS = {
               "Vassoura alklin para uso dentro e fora.", 815, 781)])),
     ],
     "produto-reinventar-salgado.html": [
+        # sorteio Maturatta / Pantene, depois do 1º rv-bloco (título e autor)
         ("depois", 'class="rv-bloco"',
-         anuncio_video("STORY MATURATTA (JBS)", [
+         anuncio_video("STORIES MATURATTA / PANTENE (SORTEIO)", [
              ("produto-jbs.mp4", "Publicidade Maturatta Friboi: Antes da grelha acender, os preparativos já "
-              "começaram. Antecipe as compras. Cortes de carne na grelha e embalagens de produtos Maturatta.")])),
+              "começaram. Antecipe as compras. Cortes de carne na grelha e embalagens de produtos Maturatta."),
+             ("pantene.mp4", "Publicidade Pantene: máscara e leave-in Pantene em embalagens douradas.")])),
     ],
     "academia-ideias-que-transformam.html": [
         ("depois", 'class="rv-lead-bloco"',
