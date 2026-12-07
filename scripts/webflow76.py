@@ -252,7 +252,9 @@ ANUNCIOS = {
               "Cafés 3corações sobre pedestais com flores.", 391, 375),
              # mesma arte Davene da ACADEMIA
              ("academia-davene.png", "Publicidade Davene Lafiore: Transforme o banho em um momento de "
-              "autocuidado. Sabonetes veganos flor de erva-doce, lavanda e baunilha.", 375, 391)])),
+              "autocuidado. Sabonetes veganos flor de erva-doce, lavanda e baunilha.", 375, 391),
+             ("minuano.png", "Publicidade Minuano: detergente líquido. Frascos Minuano e homem lavando "
+              "louça; pratos limpos empilhados.", 371, 395)])),
         ("antes", 'aria-label="Taxa média e simulador de uma venda de R$ 100"',
          anuncio_video("STORY PASSAÍ", [
              ("passai2.mp4", "Publicidade cartão Passaí: sua compra mais barata, pague preço de atacado a "
