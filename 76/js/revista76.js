@@ -105,14 +105,17 @@
     t.addEventListener("pointercancel", function () { x0 = null; });
   });
 
-  /* publicidade (ANUNCIOS no webflow76.py): conjuntos de banners mostram um sorteado por visita;
-     story em video e mudo, em loop, e so toca enquanto aparece (com "reduzir movimento": parado, com controles) */
+  /* publicidade (ANUNCIOS no webflow76.py): conjuntos de banners/stories mostram um sorteado por visita
+     (img ou video); story em video e mudo, em loop, e so toca enquanto aparece (com "reduzir movimento":
+     parado, com controles) */
   var pubs = document.querySelectorAll(".page [data-rv76-random]");
   for (var pi = 0; pi < pubs.length; pi++) {
     try {
       var sorteio = JSON.parse(pubs[pi].getAttribute("data-rv76-random"));
-      var it = sorteio[Math.floor(Math.random() * sorteio.length)], im = pubs[pi].querySelector("img");
-      if (im && it) { im.src = it[0]; im.alt = it[1]; im.width = it[2]; im.height = it[3]; }
+      var it = sorteio[Math.floor(Math.random() * sorteio.length)];
+      var im = pubs[pi].querySelector("img"), vd = pubs[pi].querySelector("video");
+      if (im && it) { im.src = it[0]; im.alt = it[1]; if (it[2]) im.width = it[2]; if (it[3]) im.height = it[3]; }
+      if (vd && it) { vd.src = it[0]; vd.setAttribute("aria-label", it[1]); vd.load(); }
     } catch (err) {}
   }
   var reduzPub = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
